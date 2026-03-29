@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Srishti — Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=DM+Sans:wght@300;400;500&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --lavender: #C4B5E8;
+  --lavender-light: #DDD6F5;
+  --lavender-dim: #8B7BC8;
+  --navy: #0D1B3E;
+  --navy-mid: #152345;
+  --white: #F4F2FF;
+  --muted: #9090B8;
+  --glow: rgba(167,139,250,0.18);
+  --glass: rgba(30,48,96,0.45);
+  --border: rgba(196,181,232,0.13);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body: 'DM Sans', sans-serif;
+  --font-mono: 'Space Mono', monospace;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
+body { background: var(--navy); color: var(--white); font-family: var(--font-body); font-weight: 300; line-height: 1.7; overflow-x: hidden; }
+
+/* LOADER */
+#loader { position: fixed; inset: 0; z-index: 9999; background: var(--navy); display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 24px; transition: opacity 0.6s ease, visibility 0.6s ease; }
+#loader.hidden { opacity: 0; visibility: hidden; }
+.loader-ring { width: 56px; height: 56px; border: 2px solid var(--border); border-top-color: var(--lavender); border-radius: 50%; animation: spin 1s linear infinite; }
+.loader-text { font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.25em; color: var(--muted); text-transform: uppercase; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* CANVAS */
+#bg-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+
+/* NAV */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 18px 48px; display: flex; align-items: center; justify-content: space-between; background: rgba(13,27,62,0.7); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); transition: padding 0.3s ease; }
+nav.scrolled { padding: 12px 48px; }
+.nav-logo { font-family: var(--font-display); font-size: 22px; font-weight: 600; background: linear-gradient(135deg, #DDD6F5 0%, #A78BFA 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-decoration: none; letter-spacing: 0.03em; }
+.nav-cta { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--navy); background: linear-gradient(135deg, #C4B5E8 0%, #A78BFA 100%); padding: 9px 22px; border-radius: 2px; text-decoration: none; transition: all 0.25s ease; font-weight: 500; }
+.nav-cta:hover { background: linear-gradient(135deg, #DDD6F5 0%, #C4B5E8 100%); transform: translateY(-1px); box-shadow: 0 8px 24px var(--glow); }
+
+/* SECTIONS */
+section { position: relative; z-index: 1; }
+.section-inner { max-width: 1120px; margin: 0 auto; padding: 120px 40px; }
+.section-label { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--lavender-dim); margin-bottom: 12px; display: block; }
+.section-title { font-family: var(--font-display); font-size: clamp(42px, 6vw, 72px); font-weight: 300; line-height: 1.1; color: var(--white); margin-bottom: 16px; }
+.section-title em { font-style: italic; background: linear-gradient(135deg, #C4B5E8 0%, #A78BFA 50%, #7C6FC4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.section-sub { color: var(--muted); font-size: 15px; max-width: 520px; line-height: 1.8; }
+.divider { width: 80px; height: 2px; background: linear-gradient(to right, #A78BFA, #C4B5E8, transparent); margin: 28px 0; border-radius: 2px; }
+
+/* HERO */
+#home { min-height: 100vh; display: flex; align-items: center; padding-top: 80px; background: radial-gradient(ellipse 70% 60% at 20% 50%, rgba(167,139,250,0.12) 0%, transparent 70%), radial-gradient(ellipse 50% 40% at 80% 20%, rgba(196,181,232,0.07) 0%, transparent 60%); }
+.hero-inner { max-width: 1120px; margin: 0 auto; padding: 0 40px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 64px; }
+.hero-badge { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--lavender-dim); border: 1px solid var(--border); padding: 7px 14px; border-radius: 100px; margin-bottom: 28px; background: rgba(196,181,232,0.05); animation: fadeUp 0.8s ease forwards; opacity: 0; transform: translateY(16px); }
+.hero-badge::before { content: ''; width: 6px; height: 6px; background: var(--lavender); border-radius: 50%; animation: pulse-dot 2s ease infinite; }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(0.7)} }
+.hero-name { font-family: var(--font-display); font-size: clamp(72px, 10vw, 120px); font-weight: 300; line-height: 1.0; margin-bottom: 16px; animation: fadeUp 0.8s 0.1s ease forwards; opacity: 0; transform: translateY(16px); }
+.hero-name span { font-style: italic; background: linear-gradient(135deg, #DDD6F5 0%, #A78BFA 40%, #7C6FC4 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.hero-title { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.15em; color: var(--lavender-dim); text-transform: uppercase; margin-bottom: 24px; animation: fadeUp 0.8s 0.2s ease forwards; opacity: 0; transform: translateY(16px); }
+.hero-tagline { font-size: 16px; color: var(--muted); line-height: 1.85; max-width: 440px; margin-bottom: 40px; animation: fadeUp 0.8s 0.3s ease forwards; opacity: 0; transform: translateY(16px); }
+.hero-btns { display: flex; gap: 16px; flex-wrap: wrap; animation: fadeUp 0.8s 0.4s ease forwards; opacity: 0; transform: translateY(16px); }
+.btn-primary { padding: 13px 30px; background: linear-gradient(135deg, #C4B5E8 0%, #A78BFA 100%); color: var(--navy); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; border-radius: 2px; transition: all 0.25s ease; border: none; cursor: pointer; }
+.btn-primary:hover { background: linear-gradient(135deg, #DDD6F5 0%, #C4B5E8 100%); transform: translateY(-2px); box-shadow: 0 12px 32px var(--glow); }
+.btn-secondary { padding: 13px 30px; background: transparent; color: var(--lavender); font-size: 12px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; border-radius: 2px; border: 1px solid var(--border); transition: all 0.25s ease; cursor: pointer; display: inline-block; }
+.btn-secondary:hover { border-color: var(--lavender-dim); background: rgba(196,181,232,0.07); transform: translateY(-2px); }
+
+/* hero orb */
+.hero-visual { display: flex; justify-content: center; align-items: center; animation: fadeIn 1.2s 0.5s ease forwards; opacity: 0; }
+.hero-orb-wrap { position: relative; width: 340px; height: 340px; }
+.hero-orb { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(167,139,250,0.25), rgba(21,35,69,0.1) 70%); border: 1px solid var(--border); animation: float 6s ease-in-out infinite; }
+.hero-orb::before { content: ''; position: absolute; inset: -1px; border-radius: 50%; background: conic-gradient(from 0deg, transparent 70%, var(--lavender-dim) 85%, transparent 100%); animation: spin 8s linear infinite; }
+.hero-orb-inner { position: absolute; inset: 40px; border-radius: 50%; background: radial-gradient(circle at 40% 40%, rgba(196,181,232,0.15), transparent 60%); border: 1px solid rgba(196,181,232,0.1); animation: float 4s 1s ease-in-out infinite reverse; }
+.hero-stats { position: absolute; display: flex; flex-direction: column; gap: 12px; right: -30px; top: 50%; transform: translateY(-50%); }
+.stat-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 8px; padding: 12px 18px; min-width: 130px; }
+.stat-num { font-family: var(--font-display); font-size: 28px; font-weight: 600; background: linear-gradient(135deg, #DDD6F5, #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; line-height: 1; }
+.stat-lbl { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.floating-badge { position: absolute; bottom: 20px; left: -20px; background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; font-family: var(--font-mono); font-size: 10px; color: var(--lavender); letter-spacing: 0.1em; animation: float 5s 2s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-12px)} }
+@keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+@keyframes fadeIn { to { opacity:1; } }
+
+/* SKILLS STRIP */
+.skills-strip { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); background: rgba(21,35,69,0.4); padding: 28px 0; overflow: hidden; position: relative; z-index: 1; }
+.strip-track { display: flex; gap: 0; white-space: nowrap; will-change: transform; }
+.strip-item { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); flex-shrink: 0; padding-right: 56px; }
+.strip-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--lavender-dim); }
+
+/* ABOUT */
+#about { background: linear-gradient(180deg, var(--navy) 0%, var(--navy-mid) 100%); position: relative; }
+#about::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 50% at 90% 30%, rgba(167,139,250,0.07) 0%, transparent 70%); }
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+.about-bio { font-size: 16px; color: var(--muted); line-height: 1.9; margin-bottom: 32px; }
+.about-bio strong { color: var(--lavender-light); font-weight: 400; }
+.growth-cards { display: flex; flex-direction: column; gap: 16px; }
+.growth-card { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 8px; padding: 22px 24px; display: flex; gap: 18px; align-items: flex-start; transition: all 0.3s ease; cursor: default; }
+.growth-card:hover { border-color: var(--lavender-dim); transform: translateX(6px); background: rgba(30,48,96,0.65); }
+.growth-icon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 8px; background: rgba(196,181,232,0.1); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.growth-title { font-size: 14px; font-weight: 500; color: var(--lavender-light); margin-bottom: 4px; }
+.growth-desc { font-size: 13px; color: var(--muted); line-height: 1.6; }
+.skill-bars { display: flex; flex-direction: column; gap: 20px; margin-top: 40px; }
+.skill-meta { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.skill-name { font-size: 13px; color: var(--lavender-light); letter-spacing: 0.05em; }
+.skill-pct { font-family: var(--font-mono); font-size: 11px; color: var(--lavender-dim); }
+.skill-track { height: 3px; background: rgba(196,181,232,0.12); border-radius: 2px; overflow: hidden; }
+.skill-fill { height: 100%; background: linear-gradient(to right, #7C6FC4, #A78BFA, #DDD6F5); border-radius: 2px; width: 0; transition: width 1.2s cubic-bezier(0.4,0,0.2,1); }
+.timeline { position: relative; padding-left: 24px; margin-top: 48px; }
+.timeline::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:var(--border); }
+.tl-item { position:relative; padding-bottom:32px; padding-left:24px; }
+.tl-item:last-child { padding-bottom:0; }
+.tl-dot { position:absolute; left:-30px; top:4px; width:10px; height:10px; border-radius:50%; background: linear-gradient(135deg, #A78BFA, #C4B5E8); border:2px solid var(--navy); box-shadow:0 0 0 3px rgba(139,123,200,0.2); }
+.tl-date { font-family:var(--font-mono); font-size:10px; letter-spacing:0.1em; color:var(--lavender-dim); text-transform:uppercase; margin-bottom:6px; }
+.tl-title { font-size:15px; color:var(--white); margin-bottom:4px; }
+.tl-desc { font-size:13px; color:var(--muted); line-height:1.7; }
+
+/* PROJECTS */
+#projects { background: var(--navy-mid); position: relative; }
+#projects::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 50% 40% at 10% 60%, rgba(124,111,196,0.07) 0%, transparent 70%); }
+.projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(380px, 1fr)); gap: 24px; }
+.project-card { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 12px; padding: 32px; transition: all 0.35s ease; cursor: default; position: relative; overflow: hidden; }
+.project-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(to right, #7C6FC4, #A78BFA, #DDD6F5); opacity: 0; transition: opacity 0.35s ease; }
+.project-card:hover { transform: translateY(-6px); border-color: var(--lavender-dim); box-shadow: 0 24px 56px rgba(0,0,0,0.3), 0 0 0 1px rgba(139,123,200,0.15); }
+.project-card:hover::before { opacity: 1; }
+.project-num { font-family: var(--font-mono); font-size: 10px; color: var(--lavender-dim); letter-spacing: 0.2em; margin-bottom: 16px; }
+.project-title { font-size: 22px; font-family: var(--font-display); font-weight: 400; color: var(--white); margin-bottom: 12px; line-height: 1.2; }
+.project-desc { font-size: 13px; color: var(--muted); line-height: 1.75; margin-bottom: 20px; }
+.tech-stack { display:flex; gap:8px; flex-wrap:wrap; }
+.tech-tag { font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em; color: var(--lavender-dim); background: rgba(196,181,232,0.08); border: 1px solid rgba(196,181,232,0.12); padding: 4px 10px; border-radius: 2px; }
+
+/* AI SECTION */
+#ai-tools { background: linear-gradient(135deg, var(--navy-mid) 0%, rgba(21,35,69,0.7) 100%); position: relative; overflow: hidden; }
+#ai-tools::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 80% 60% at 50% 0%, rgba(167,139,250,0.08) 0%, transparent 70%); }
+.ai-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+.ai-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ai-card { background: var(--glass); backdrop-filter: blur(16px); border: 1px solid var(--border); border-radius: 10px; padding: 22px; transition: all 0.3s ease; }
+.ai-card:hover { border-color: var(--lavender-dim); transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.2); }
+.ai-emoji { font-size: 24px; margin-bottom: 12px; }
+.ai-tool-name { font-size: 13px; font-weight: 500; color: var(--lavender-light); margin-bottom: 6px; }
+.ai-tool-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+
+/* CONTACT */
+#contact { background: var(--navy); position: relative; }
+#contact::before { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 60% 50% at 50% 100%, rgba(167,139,250,0.06) 0%, transparent 70%); }
+.social-links { display: flex; gap: 20px; flex-wrap: wrap; }
+.social-link { display: flex; align-items: center; gap: 14px; color: var(--muted); text-decoration: none; padding: 18px 22px; border: 1px solid var(--border); border-radius: 10px; background: var(--glass); backdrop-filter: blur(12px); transition: all 0.25s ease; flex: 1; min-width: 260px; }
+.social-link:hover { color: var(--lavender-light); border-color: var(--lavender-dim); transform: translateX(6px); box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+.social-icon { width: 40px; height: 40px; background: linear-gradient(135deg, rgba(196,181,232,0.15), rgba(167,139,250,0.1)); border: 1px solid var(--border); border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; color: var(--lavender); }
+.social-text-main { font-size: 14px; color: var(--lavender-light); margin-bottom: 2px; }
+.social-text-sub { font-size: 11px; color: var(--muted); }
+
+/* FOOTER */
+footer { border-top: 1px solid var(--border); padding: 32px 48px; display: flex; align-items: center; justify-content: space-between; background: var(--navy-mid); position: relative; z-index: 1; }
+.footer-left { font-family:var(--font-mono); font-size:11px; color:var(--muted); letter-spacing:0.1em; }
+.footer-left span { background: linear-gradient(135deg, #C4B5E8, #A78BFA); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.footer-right { font-size:11px; color:var(--muted); letter-spacing:0.05em; }
+
+/* REVEAL */
+.reveal { opacity:0; transform:translateY(24px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity:1; transform:translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: var(--navy); }
+::-webkit-scrollbar-thumb { background: linear-gradient(to bottom, #A78BFA, #C4B5E8); border-radius: 2px; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  .hero-inner { grid-template-columns: 1fr; }
+  .hero-visual { display: none; }
+  .about-grid { grid-template-columns: 1fr; gap: 48px; }
+  .ai-grid { grid-template-columns: 1fr; gap: 48px; }
+  .section-inner { padding: 80px 24px; }
+  footer { flex-direction: column; gap: 16px; text-align: center; padding: 24px; }
+}
+@media (max-width: 600px) {
+  .ai-cards { grid-template-columns: 1fr; }
+  .projects-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="loader-ring"></div>
+  <div class="loader-text">Loading...</div>
+</div>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav id="navbar">
+  <a href="#home" class="nav-logo">Srishti.</a>
+</nav>
+
+<section id="home">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">🌐 Available for opportunities</div>
+      <h1 class="hero-name"><span>Srishti</span></h1>
+      <div class="hero-title">Builder · Tinkerer · Creator</div>
+      <p class="hero-tagline">Passionate about bridging hardware and software — from writing Java to wiring Arduinos, version-controlling with Git, and amplifying everything with AI.</p>
+      <div class="hero-btns">
+        <a href="#projects" class="btn-primary">View Projects ↓</a>
+        <a href="#contact" class="btn-secondary">Contact Me</a>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-orb-wrap">
+        <div class="hero-orb"><div class="hero-orb-inner"></div></div>
+        <div class="hero-stats">
+          <div class="stat-card">
+            <div class="stat-num">4+</div>
+            <div class="stat-lbl">Core Skills</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-num">∞</div>
+            <div class="stat-lbl">Curiosity</div>
+          </div>
+        </div>
+        <div class="floating-badge">⚡ AI-Powered</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="skills-strip">
+  <div class="strip-track" id="stripTrack">
+    <div class="strip-item"><span class="strip-dot"></span> Java Programming</div>
+    <div class="strip-item"><span class="strip-dot"></span> Arduino IDE</div>
+    <div class="strip-item"><span class="strip-dot"></span> Git &amp; GitHub</div>
+    <div class="strip-item"><span class="strip-dot"></span> AI Tools</div>
+    <div class="strip-item"><span class="strip-dot"></span> Hardware Prototyping</div>
+    <div class="strip-item"><span class="strip-dot"></span> Version Control</div>
+    <div class="strip-item"><span class="strip-dot"></span> Embedded Systems</div>
+    <div class="strip-item"><span class="strip-dot"></span> Productivity Hacking</div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="section-inner">
+    <span class="section-label reveal">About Me</span>
+    <h2 class="section-title reveal reveal-delay-1">Curious mind,<br><em>practical builder.</em></h2>
+    <div class="divider reveal reveal-delay-2"></div>
+    <div class="about-grid">
+      <div>
+        <p class="about-bio reveal reveal-delay-1">
+          I'm a <strong>tech enthusiast</strong> driven by the thrill of making things work — whether it's a Java program solving a logic problem, an Arduino blinking in response to the real world, or a well-structured Git repository that teams can actually navigate.<br><br>
+          I believe in using every tool available — especially <strong>AI</strong> — to learn faster, build smarter, and stay ahead of the curve.
+        </p>
+        <div class="skill-bars reveal reveal-delay-2" id="skillBars">
+          <div class="skill-row">
+            <div class="skill-meta"><span class="skill-name">Java</span><span class="skill-pct">65%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-width="65"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span class="skill-name">Arduino IDE</span><span class="skill-pct">80%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-width="80"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span class="skill-name">Git &amp; GitHub</span><span class="skill-pct">75%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-width="75"></div></div>
+          </div>
+          <div class="skill-row">
+            <div class="skill-meta"><span class="skill-name">AI Tools</span><span class="skill-pct">90%</span></div>
+            <div class="skill-track"><div class="skill-fill" data-width="90"></div></div>
+          </div>
+        </div>
+        <div class="timeline reveal reveal-delay-3">
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">2020</div>
+            <div class="tl-title">First Steps into Code</div>
+            <div class="tl-desc">Started with Java basics — variables, loops, OOP fundamentals. Fell in love with problem-solving.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">2024</div>
+            <div class="tl-title">Hardware Meets Software</div>
+            <div class="tl-desc">Picked up Arduino, built first LED circuits, sensors, and automated systems.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">2024</div>
+            <div class="tl-title">Collaboration &amp; Version Control</div>
+            <div class="tl-desc">Learned Git workflows, pull requests, branching — now everything is tracked and collaborative.</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-dot"></div>
+            <div class="tl-date">2025 →</div>
+            <div class="tl-title">AI-Augmented Growth</div>
+            <div class="tl-desc">Integrating AI tools into every workflow — accelerating learning and output exponentially.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <span class="section-label reveal">Growth Mindset</span>
+        <div class="growth-cards">
+          <div class="growth-card reveal reveal-delay-1">
+            <div class="growth-icon">☕</div>
+            <div>
+              <div class="growth-title">Java Programming</div>
+              <div class="growth-desc">Building a solid foundation in OOP, data structures, and algorithmic thinking. Every bug is a lesson.</div>
+            </div>
+          </div>
+          <div class="growth-card reveal reveal-delay-2">
+            <div class="growth-icon">🔌</div>
+            <div>
+              <div class="growth-title">Arduino &amp; Hardware</div>
+              <div class="growth-desc">Bridging the physical and digital. Writing C-based sketches to control sensors, motors, and more.</div>
+            </div>
+          </div>
+          <div class="growth-card reveal reveal-delay-3">
+            <div class="growth-icon">🌿</div>
+            <div>
+              <div class="growth-title">Git &amp; Collaboration</div>
+              <div class="growth-desc">Clean commits, meaningful PRs, and proper branching strategies. Code that teams can rely on.</div>
+            </div>
+          </div>
+          <div class="growth-card reveal reveal-delay-1">
+            <div class="growth-icon">🤖</div>
+            <div>
+              <div class="growth-title">AI-Powered Productivity</div>
+              <div class="growth-desc">Leveraging AI tools to research faster, write better, debug smarter, and ideate without limits.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects">
+  <div class="section-inner">
+    <span class="section-label reveal">My Projects</span>
+    <h2 class="section-title reveal reveal-delay-1">Things I've<br><em>built &amp; made.</em></h2>
+    <div class="divider reveal reveal-delay-2"></div>
+    <div class="projects-grid">
+      <div class="project-card reveal">
+        <div class="project-num">01</div>
+        <div class="project-title">Obstacle-Avoiding Robot</div>
+        <div class="project-desc">An autonomous mobile robot built on Arduino that uses an HC-SR04 ultrasonic sensor to detect objects in its path and intelligently steer around them — no human input required. The robot continuously scans its surroundings, calculates distance in real time, and makes split-second decisions to turn left, right, or reverse when an obstacle is within threshold range.</div>
+        <div class="tech-stack">
+          <span class="tech-tag">Arduino UNO</span>
+          <span class="tech-tag">HC-SR04</span>
+          <span class="tech-tag">DC Motors</span>
+          <span class="tech-tag">L298N Driver</span>
+          <span class="tech-tag">C++</span>
+        </div>
+      </div>
+      <div class="project-card reveal reveal-delay-1">
+        <div class="project-num">02</div>
+        <div class="project-title">Hand Gesture Controlled Robot</div>
+        <div class="project-desc">A wireless robot controlled entirely by hand movements — no buttons, no joystick. Uses an MPU-6050 accelerometer/gyroscope mounted on a glove to capture wrist tilt data, transmitted via RF modules to the robot chassis. Tilt forward to move, lean left or right to turn, pull back to stop — intuitive and precise.</div>
+        <div class="tech-stack">
+          <span class="tech-tag">Arduino UNO</span>
+          <span class="tech-tag">MPU-6050</span>
+          <span class="tech-tag">RF 433MHz</span>
+          <span class="tech-tag">L298N Driver</span>
+          <span class="tech-tag">C++</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="ai-tools">
+  <div class="section-inner">
+    <span class="section-label reveal">AI &amp; Productivity</span>
+    <h2 class="section-title reveal reveal-delay-1">How I use AI to<br><em>work smarter.</em></h2>
+    <div class="divider reveal reveal-delay-2"></div>
+    <div class="ai-grid">
+      <div class="reveal reveal-delay-1">
+        <p class="section-sub" style="max-width:100%">AI tools aren't a shortcut — they're a force multiplier. I use them to compress research time, sharpen ideas, catch errors earlier, and stay in deep work longer.</p>
+        <br><br>
+        <p class="section-sub" style="max-width:100%; font-size:13px;">From generating boilerplate code to explaining complex concepts, AI has become as natural a part of my workflow as a terminal or text editor. AI handles the repetitive, I handle the creative.</p>
+        <br><br>
+        <a href="#contact" class="btn-secondary">Let's Collaborate</a>
+      </div>
+      <div class="ai-cards reveal reveal-delay-2">
+        <div class="ai-card">
+          <div class="ai-emoji">🧠</div>
+          <div class="ai-tool-name">Claude / ChatGPT</div>
+          <div class="ai-tool-desc">Brainstorming, code review, debugging, and learning new concepts fast.</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-emoji">🔍</div>
+          <div class="ai-tool-name">Perplexity AI</div>
+          <div class="ai-tool-desc">Deep research with citations — no more sifting through 20 tabs.</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-emoji">✍️</div>
+          <div class="ai-tool-name">AI Writing Tools</div>
+          <div class="ai-tool-desc">Drafting documentation, README files, and reports with clarity.</div>
+        </div>
+        <div class="ai-card">
+          <div class="ai-emoji">⚡</div>
+          <div class="ai-tool-name">GitHub Copilot</div>
+          <div class="ai-tool-desc">Autocompleting code patterns and boilerplate so I focus on logic.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact">
+  <div class="section-inner">
+    <span class="section-label reveal">Contact</span>
+    <h2 class="section-title reveal reveal-delay-1">Let's connect<br><em>&amp; collaborate.</em></h2>
+    <div class="divider reveal reveal-delay-2"></div>
+    <p class="section-sub reveal reveal-delay-2" style="margin-bottom:40px;">Whether you want to collaborate on a project, chat about tech, or just say hello — find me on the platforms below.</p>
+    <div class="social-links reveal reveal-delay-3">
+      <a href="https://github.com/Vishwkarma-Maya" target="_blank" class="social-link">
+        <div class="social-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+        </div>
+        <div>
+          <div class="social-text-main">GitHub</div>
+          <div class="social-text-sub">Vishwkarma-Maya</div>
+        </div>
+      </a>
+      <a href="https://www.linkedin.com/public-profile/settings/?trk=d_flagship3_profile_self_view_public_profile" target="_blank" class="social-link">
+        <div class="social-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>
+        </div>
+        <div>
+          <div class="social-text-main">LinkedIn</div>
+          <div class="social-text-sub">Srishti</div>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-left">© 2025 <span>Srishti</span> — Built with passion &amp; caffeine</div>
+  <div class="footer-right">Java · Arduino · Git · AI</div>
+</footer>
+
+<script>
+// LOADER
+window.addEventListener('load', () => {
+  setTimeout(() => document.getElementById('loader').classList.add('hidden'), 1200);
+});
+
+// NAV SCROLL
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 50);
+});
+
+// INFINITE MARQUEE — JS rAF, perfectly seamless
+(function() {
+  const track = document.getElementById('stripTrack');
+  if (!track) return;
+  const original = Array.from(track.children);
+  for (let i = 0; i < 5; i++) original.forEach(el => track.appendChild(el.cloneNode(true)));
+  let pos = 0, setWidth = 0;
+  function measure() {
+    const items = track.querySelectorAll('.strip-item');
+    let w = 0;
+    for (let i = 0; i < original.length; i++) w += items[i].offsetWidth;
+    setWidth = w;
+    if (setWidth === 0) { requestAnimationFrame(measure); return; }
+    loop();
+  }
+  function loop() {
+    pos -= 0.6;
+    if (pos <= -setWidth) pos += setWidth;
+    track.style.transform = `translateX(${pos}px)`;
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(measure);
+})();
+
+// PARTICLE CANVAS
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H, particles = [];
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize(); window.addEventListener('resize', resize);
+class Particle {
+  constructor() { this.reset(); }
+  reset() { this.x=Math.random()*W; this.y=Math.random()*H; this.r=Math.random()*1.5+0.3; this.vx=(Math.random()-0.5)*0.3; this.vy=(Math.random()-0.5)*0.3; this.alpha=Math.random()*0.4+0.05; this.color=Math.random()>0.5?'196,181,232':'139,123,200'; }
+  update() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>W||this.y<0||this.y>H) this.reset(); }
+  draw() { ctx.beginPath(); ctx.arc(this.x,this.y,this.r,0,Math.PI*2); ctx.fillStyle=`rgba(${this.color},${this.alpha})`; ctx.fill(); }
+}
+for (let i=0;i<90;i++) particles.push(new Particle());
+function animBg() {
+  ctx.clearRect(0,0,W,H);
+  particles.forEach(p=>{p.update();p.draw();});
+  for(let i=0;i<particles.length;i++) for(let j=i+1;j<particles.length;j++) {
+    const dx=particles[i].x-particles[j].x, dy=particles[i].y-particles[j].y, d=Math.sqrt(dx*dx+dy*dy);
+    if(d<120){ctx.beginPath();ctx.strokeStyle=`rgba(139,123,200,${0.06*(1-d/120)})`;ctx.lineWidth=0.5;ctx.moveTo(particles[i].x,particles[i].y);ctx.lineTo(particles[j].x,particles[j].y);ctx.stroke();}
+  }
+  requestAnimationFrame(animBg);
+}
+animBg();
+
+// REVEAL ON SCROLL
+const obs = new IntersectionObserver(entries => entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); }), {threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+
+// SKILL BARS
+const skillSec = document.querySelector('.skill-bars');
+if (skillSec) {
+  new IntersectionObserver(entries => {
+    if(entries[0].isIntersecting) document.querySelectorAll('.skill-fill').forEach(b => b.style.width=b.getAttribute('data-width')+'%');
+  }, {threshold:0.3}).observe(skillSec);
+}
+</script>
+</body>
+</html>
